@@ -1,0 +1,36 @@
+%======================================================================
+% 4. Discussion and Conclusion (Assigned to: All Members)
+%======================================================================
+\section{Discussion and Conclusion}
+
+\subsection{Discussion}
+
+The results show that the Lognormal distribution was selected for rainfall and maximum temperature, while the Gumbel distribution was selected for wind speed based on the lowest AIC values. These findings indicate that different probability distributions may be more suitable for describing different climate variables.
+
+The Wald and profile likelihood confidence intervals produced relatively similar results, providing information about the uncertainty of the estimated parameters. Meanwhile, the Fisher Information and covariance matrices helped assess the precision and variability of the estimates.
+
+However, the analysis was limited to annual maximum values from a single grid point in Brunei Darussalam, resulting in only 30 observations. Therefore, the findings may not fully represent climate conditions across the entire country. Additionally, the use of the Lognormal distribution for maximum temperature should be interpreted cautiously because temperature was measured in Celsius.
+
+\subsection{Conclusion}
+
+In conclusion, this study applied Maximum Likelihood Estimation to model rainfall, maximum temperature, and wind speed in Brunei Darussalam from 1985 to 2014. The Lognormal distribution was selected for rainfall and maximum temperature, while the Gumbel distribution was selected for wind speed.
+
+The analysis also demonstrated the use of Fisher Information, covariance matrices, and confidence intervals to evaluate parameter uncertainty. Furthermore, the developed Shiny application provides an interactive platform for fitting and comparing probability distributions.
+
+Future studies could include additional geographical locations, longer observation periods, and alternative probability distributions to provide a broader understanding of climate variability in Brunei Darussalam.
+
+%======================================================================
+% References
+%======================================================================
+\begin{thebibliography}{9}
+
+\bibitem{thrasher2022}
+Thrasher, B., Wang, W., Michaelis, A., Melton, F., Lee, T., \& Nemani, R. (2022). \textit{NASA Global Daily Downscaled Projections, CMIP6 (NEX-GDDP-CMIP6)}. Scientific Data, 9(1), 262. \url{https://www.nccs.nasa.gov/data-collections/nex-gddp-cmip6/}
+
+\bibitem{casella2002}
+Casella, G., \& Berger, R. L. (2002). \textit{Statistical Inference} (2nd ed.). Duxbury Press.
+
+\bibitem{chang2024}
+Chang, W., Cheng, J., Allaire, J., Sievert, C., Schloerke, B., Xie, Y., Allen, J., McPherson, J., Dipert, A., \& Borges, B. (2024). \textit{shiny: Web Application Framework for R}. \url{https://CRAN.R-project.org/package=shiny}
+
+\end{thebibliography}

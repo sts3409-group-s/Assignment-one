@@ -1,0 +1,84 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\geometry{margin=1in}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{setspace}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{float}
+
+\onehalfspacing
+
+\begin{document}
+
+%======================================================================
+% Title Page
+%======================================================================
+\begin{titlepage}
+\begin{center}
+\includegraphics[width=0.45\textwidth]{logo_UPM-eps-converted-to.pdf}\\[1.5cm]
+
+\textbf{\Large UNIVERSITI PUTRA MALAYSIA}\\
+\textbf{\large FACULTY OF SCIENCE}\\
+\textbf{\large DEPARTMENT OF MATHEMATICS AND STATISTICS}\\[1.2cm]
+
+\textbf{\large STS3409}\\
+\textbf{\large COMPUTATIONAL STATISTICS}\\
+\textbf{\large SEMESTER 1 2026/2027}\\[1.2cm]
+
+\textbf{\large GROUP S ASSIGNMENT 1 (SCL)}\\
+\textbf{\large MAXIMUM LIKELIHOOD MODELLING OF DAILY CLIMATE VARIABLES IN BRUNEI DARUSSALAM (1985--2014)}\\[1.2cm]
+
+\textbf{\large LECTURER: DR. AHMAD HAKIIM JAMALUDDIN}\\[1.2cm]
+
+\textbf{\large PREPARED BY:}\\[0.5cm]
+
+\begin{tabular}{|c|l|c|}
+\hline
+\textbf{NO.} & \textbf{NAME} & \textbf{MATRIC NUMBER} \\
+\hline
+1 & ATHILAH DAYANA BINTI HARMAN YADI & 228863 \\
+\hline
+2 & MUHAMMAD ADRIEL ILHAN BIN MOHD KHAIRUR & 229216 \\
+\hline
+3 & MUHAMMAD ILHAM HIDAYAT BIN SULAIMAN & 229418 \\
+\hline
+\end{tabular}
+
+\vspace{0.8em}
+\hrule
+\vspace{1.2em}
+\end{center}
+\end{titlepage}
+
+%======================================================================
+% Abstract
+%======================================================================
+\begin{abstract}
+This study investigates the distributional characteristics of daily climate variables in Brunei Darussalam using Maximum Likelihood Estimation (MLE). The analysis is based on daily climate data obtained from the NASA NEX-GDDP-CMIP6 dataset, covering the period from 1985 to 2014, with 10,957 observations for each of the three selected variables: precipitation, maximum temperature, and near-surface wind speed. Various probability distributions are considered to describe the statistical behaviour of these climate variables, with their parameters estimated using the MLE framework. Statistical inference is further conducted using the Fisher Information Matrix, standard errors, and confidence intervals. Model adequacy is evaluated through goodness-of-fit measures and graphical diagnostic tools, including fitted density curves and Q-Q plots. The study aims to identify suitable probability models for the selected climate variables and provide insights into their distributional characteristics.
+\end{abstract}
+\newpage
+
+%======================================================================
+% Table of Contents
+%======================================================================
+\tableofcontents
+\newpage
+
+%======================================================================
+% Modular Sections (Each member edits their assigned .tex file)
+%======================================================================
+\input{01_introduction}
+\input{02_methodology}
+\input{03_results}
+\input{04_discussion_conclusion}
+\input{05_peer_review}
+
+\end{document}

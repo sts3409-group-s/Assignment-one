@@ -1,0 +1,104 @@
+%======================================================================
+% 2. Data and Methodology (Assigned to: Athilah Dayana Binti Harman Yadi)
+%======================================================================
+\section{Data and Methodology}
+
+\subsection{Data Acquisition and Preprocessing}
+
+The dataset consists of daily climate records for Brunei Darussalam covering the period from 1 January 1985 to 31 December 2014, with a total of 10,957 observations. The data were generated using the ACCESS-CM2 climate model at a grid point located at $4.90^\circ\text{N}$ and $114.93^\circ\text{E}$.
+
+Three climate variables were selected for the analysis: maximum temperature (\texttt{tasmax}), precipitation (\texttt{pr}), and near-surface wind speed (\texttt{sfcWind}). Since the original variables were recorded in different measurement units, preprocessing was performed to convert them into more interpretable units.
+
+Maximum temperature was originally recorded in Kelvin (K) and converted into degrees Celsius ($^\circ$C) using
+\begin{equation}
+T_{\max}(^\circ\text{C}) = T_{\max}(\text{K}) - 273.15.
+\end{equation}
+
+Precipitation was originally expressed in kilograms per square metre per second ($\text{kg m}^{-2}\text{ s}^{-1}$). It was converted into millimetres per day (mm/day) by multiplying the original values by 86,400, as shown below:
+\begin{equation}
+P(\text{mm/day}) = P(\text{kg m}^{-2}\text{ s}^{-1}) \times 86,400.
+\end{equation}
+
+Meanwhile, near-surface wind speed was retained in its original unit of metres per second (m/s), as no unit conversion was required.
+
+Following the preprocessing procedure, the dataset contained 10,957 daily observations for each of the three climate variables. The processed data were subsequently used for exploratory data analysis and probability distribution fitting using Maximum Likelihood Estimation (MLE).
+
+\subsection{Maximum Likelihood Estimation (MLE) Framework}
+
+Maximum Likelihood Estimation (MLE) is a statistical method used to estimate the unknown parameters of a probability distribution based on the observed data. The method selects the parameter values that maximise the likelihood of observing the given sample.
+
+Let $X_1, X_2, \ldots, X_n$ represent a random sample of $n$ observations from a probability distribution with probability density function (pdf) $f(x;\boldsymbol{\theta})$, where $\boldsymbol{\theta}$ is a vector of unknown parameters.
+
+Assuming that the observations are independent, the likelihood function is given by
+\begin{equation}
+L(\boldsymbol{\theta}) = \prod_{i=1}^{n} f(x_i;\boldsymbol{\theta}).
+\end{equation}
+
+To simplify the calculation, the natural logarithm of the likelihood function is taken. This gives the log-likelihood function:
+\begin{equation}
+\ell(\boldsymbol{\theta}) = \log L(\boldsymbol{\theta}) = \sum_{i=1}^{n} \log f(x_i;\boldsymbol{\theta}).
+\end{equation}
+
+The maximum likelihood estimator (MLE) is obtained by maximising the log-likelihood function with respect to the unknown parameters. Mathematically, it is expressed as
+\begin{equation}
+\hat{\boldsymbol{\theta}} = \underset{\boldsymbol{\theta}}{\arg\max}\ \ell(\boldsymbol{\theta}).
+\end{equation}
+
+The estimator can be obtained by solving the score equations, which are obtained by differentiating the log-likelihood function with respect to each unknown parameter:
+\begin{equation}
+\frac{\partial \ell(\boldsymbol{\theta})}{\partial \theta_j} = 0, \qquad j=1,2,\ldots,p,
+\end{equation}
+where $p$ denotes the number of unknown parameters. However, an analytical solution may not always be available, particularly for more complex probability distributions.
+
+Therefore, numerical optimisation is used to obtain the parameter estimates by minimising the negative log-likelihood function:
+\begin{equation}
+\hat{\boldsymbol{\theta}} = \underset{\boldsymbol{\theta}}{\arg\min}\left[-\ell(\boldsymbol{\theta})\right].
+\end{equation}
+
+In this study, numerical optimisation is implemented using the \texttt{optim()} function in R. The procedure is applied to estimate the parameters of six candidate probability distributions: Normal, Lognormal, Gamma, Weibull, Gumbel, and Generalized Extreme Value (GEV). The estimated parameters are then used to obtain the fitted probability distributions and evaluate their suitability for describing the selected climate variables.
+
+\subsection{Fisher Information and Interval Estimation}
+
+The uncertainty of the maximum likelihood estimates can be assessed using the Fisher Information Matrix. It provides information about the precision of the estimated parameters. A larger amount of information generally corresponds to smaller estimation uncertainty.
+
+Let $\ell(\boldsymbol{\theta})$ denote the log-likelihood function. The observed Fisher Information Matrix is defined as the negative Hessian matrix of the log-likelihood function:
+\begin{equation}
+\mathbf{I}(\hat{\boldsymbol{\theta}}) = -\left. \frac{\partial^2 \ell(\boldsymbol{\theta})}{\partial \boldsymbol{\theta} \partial \boldsymbol{\theta}^{T}} \right|_{\boldsymbol{\theta}=\hat{\boldsymbol{\theta}}}.
+\end{equation}
+
+The Hessian matrix contains the second-order partial derivatives of the log-likelihood function with respect to the unknown parameters. In this study, the observed Fisher Information Matrix is obtained numerically using the Hessian matrix evaluated at the MLE.
+
+Under standard regularity conditions, the variance-covariance matrix of the maximum likelihood estimators can be approximated by the inverse of the observed Fisher Information Matrix:
+\begin{equation}
+\widehat{\operatorname{Var}}(\hat{\boldsymbol{\theta}}) = \mathbf{I}(\hat{\boldsymbol{\theta}})^{-1}.
+\end{equation}
+
+The standard error of each estimated parameter is then calculated as the square root of the corresponding diagonal element of the variance-covariance matrix:
+\begin{equation}
+SE(\hat{\theta}_j) = \sqrt{\left[\mathbf{I}(\hat{\boldsymbol{\theta}})^{-1}\right]_{jj}}.
+\end{equation}
+
+The standard errors are used to construct approximate 95\% Wald confidence intervals for the unknown parameters. The confidence interval is expressed as
+\begin{equation}
+\hat{\theta}_j \pm 1.96\,SE(\hat{\theta}_j).
+\end{equation}
+
+In addition to Wald confidence intervals, profile likelihood confidence intervals are considered. For a parameter of interest, the profile log-likelihood is obtained by maximising the log-likelihood over the remaining nuisance parameters while keeping the parameter of interest fixed.
+
+The 95\% profile likelihood confidence interval is determined using the likelihood ratio criterion:
+\begin{equation}
+2\left[\ell(\hat{\boldsymbol{\theta}}) - \ell_p(\theta_j)\right] \leq \chi^2_{1,0.95},
+\end{equation}
+where $\ell_p(\theta_j)$ denotes the profile log-likelihood and $\chi^2_{1,0.95}$ is the 95th percentile of the chi-square distribution with one degree of freedom.
+
+Both Wald and profile likelihood confidence intervals are used to assess the uncertainty of the estimated parameters and provide a comparison of their estimation precision.
+
+\subsection{ShinyR Dashboard Architecture}
+
+An interactive web-based dashboard, named \textbf{Brunei Weather Explorer}, was developed using R and the Shiny framework to facilitate the exploration and statistical analysis of the selected climate variables.
+
+The dashboard provides interactive visualisations, including time-series plots, histograms, monthly boxplots, and heatmaps, to explore climate patterns and data characteristics. Users can select a climate variable, sampling method, and probability distribution from six available models: Normal, Lognormal, Gamma, Weibull, Gumbel, and Generalized Extreme Value (GEV).
+
+The application performs Maximum Likelihood Estimation (MLE) through numerical optimisation and displays parameter estimates, standard errors, confidence intervals, log-likelihood values, and information criteria. It also provides diagnostic tools, including fitted density curves, Q-Q plots, likelihood plots, and cumulative distribution function comparisons, to evaluate model fit and parameter uncertainty.
+
+Additional features include annual maximum analysis, return-level estimation, and an interactive data laboratory for searching and downloading climate data and estimation results. Overall, the dashboard integrates data visualisation, statistical modelling, and interactive analysis in a single platform.
