@@ -1,0 +1,111 @@
+\documentclass[11pt, a4paper]{article}
+
+%==============================================================================
+%Packages
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{enumitem}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!70!black,
+    urlcolor=blue!70!black,
+    citecolor=blue!70!black
+}
+
+\setlist[itemize]{noitemsep, topsep=4pt}
+\setlist[enumerate]{noitemsep, topsep=4pt}
+
+% R Code Listing Style
+\lstset{
+    language=R,
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{blue!70!black}\bfseries,
+    commentstyle=\color{green!45!black}\itshape,
+    stringstyle=\color{red!65!black},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    breaklines=true,
+    frame=single,
+    backgroundcolor=\color{gray!5}
+}
+
+%==============================================================================
+%Cover page
+
+\begin{document}
+
+\begin{titlepage}
+\thispagestyle{empty}
+
+\begin{center}
+    \includegraphics[width=1.00\textwidth]{logo_UPM-eps-converted-to.pdf} \\[1.2em]
+    
+\vspace{1cm}
+
+% University Information
+\textbf{UNIVERSITI PUTRA MALAYSIA}\\[0.3cm]
+\textbf{FACULTY OF SCIENCE}\\[0.3cm]
+\textbf{DEPARTMENT OF MATHEMATICS AND STATISTICS}
+
+\vspace{0.8cm}
+
+% Course Information
+\textbf{STS3409}\\[0.3cm]
+\textbf{COMPUTATIONAL STATISTICS}\\[0.3cm]
+\textbf{SEMESTER 1 2026/2027}
+
+\vspace{0.8cm}
+
+% Assignment Information
+\textbf{GROUP S ASSIGNMENT 1(SCL)}\\[0.5cm]
+
+{\large
+\textbf{MAXIMUM LIKELIHOOD MODELLING OF DAILY
+CLIMATE VARIABLES IN BRUNEI DARUSSALAM (1985--2014)}
+}
+
+\vspace{0.8cm}
+
+% Lecturer
+\textbf{LECTURER: DR. AHMAD HAKIIM JAMALUDDIN}
+
+\vspace{1.8cm}
+
+% Prepared By
+\textbf{PREPARED BY:}
+
+\vspace{1.6cm}
+
+% Group Members Table
+\renewcommand{\arraystretch}{1.5}
+
+\begin{tabular}{|c|p{10cm}|c|}
+\hline
+\textbf{NO.} & \centering\textbf{NAME} & \textbf{MATRIC NUMBER}\\
+\hline
+1 & ATHILAH DAYANA BINTI HARMAN YADI & 228863 \\
+\hline
+2 & MUHAMMAD ADRIEL ILHAN BIN MOHD KHAIRUR & 229216\\
+\hline
+3 & MUHAMMAD ILHAM HIDAYAT BIN SULAIMAN & 229418\\
+\hline
+\end{tabular}
+
+\end{center}
+
+\end{titlepage}
+
+\vspace{0.8em}
+\hrule
+\vspace{1.2em}
