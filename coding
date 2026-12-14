@@ -1,6 +1,6 @@
 library(shiny); library(bslib); library(plotly); library(leaflet)
 
-# DATA LOADING AND CLEANING ----
+# DATA LOADING AND CLEANING
 # Cleaning: skip metadata rows, convert K to deg C and kg m-2 s-1 to mm/day
 read_climate <- function(path = "data/climate.csv") {
   x <- readLines(path, warn = FALSE, encoding = "UTF-8")
@@ -27,7 +27,7 @@ get_sample <- function(v, s, wet) {
   if (v == "rain") x[x >= wet] else x
 }
 
-# DISTRIBUTIONS ----
+# DISTRIBUTIONS
 # Generalised extreme value (Gumbel is the k = 0 case)
 gz <- function(x, m, s, k) { if (abs(k) < 1e-6) return((x - m) / s)
   t <- 1 + k * (x - m) / s; ifelse(t > 0, log(pmax(t, 1e-300)) / k, if (k > 0) -Inf else Inf) }
