@@ -1,6 +1,6 @@
 # Brunei Weather Explorer (STS3409 — Computational Statistics)
 
-**Group S (Yang Benar Belaka)** | Bachelor of Science in Statistics with Honours  
+**Group S** | Bachelor of Science in Statistics with Honours  
 Faculty of Science, Universiti Putra Malaysia (UPM)  
 **Lecturer:** Dr. Ahmad Hakiim Jamaluddin  
 
