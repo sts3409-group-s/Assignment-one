@@ -1,0 +1,601 @@
+\documentclass[11pt, a4paper]{article}
+
+%==============================================================================
+%Packages
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{enumitem}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!70!black,
+    urlcolor=blue!70!black,
+    citecolor=blue!70!black
+}
+
+\setlist[itemize]{noitemsep, topsep=4pt}
+\setlist[enumerate]{noitemsep, topsep=4pt}
+
+% R Code Listing Style
+\lstset{
+    language=R,
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{blue!70!black}\bfseries,
+    commentstyle=\color{green!45!black}\itshape,
+    stringstyle=\color{red!65!black},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    breaklines=true,
+    frame=single,
+    backgroundcolor=\color{gray!5}
+}
+
+%==============================================================================
+%Cover page
+
+\begin{document}
+
+\begin{titlepage}
+\thispagestyle{empty}
+
+\begin{center}
+    \includegraphics[width=1.00\textwidth]{logo_UPM.pdf} \\[1.2em]
+    
+\vspace{1cm}
+
+% University Information
+\textbf{UNIVERSITI PUTRA MALAYSIA}\\[0.3cm]
+\textbf{FACULTY OF SCIENCE}\\[0.3cm]
+\textbf{DEPARTMENT OF MATHEMATICS AND STATISTICS}
+
+\vspace{0.8cm}
+
+% Course Information
+\textbf{STS3409}\\[0.3cm]
+\textbf{COMPUTATIONAL STATISTICS}\\[0.3cm]
+\textbf{SEMESTER 1 2026/2027}
+
+\vspace{0.8cm}
+
+% Assignment Information
+\textbf{GROUP S ASSIGNMENT 1(SCL)}\\[0.5cm]
+
+{\large
+\textbf{MAXIMUM LIKELIHOOD MODELLING OF DAILY
+CLIMATE VARIABLES IN BRUNEI DARUSSALAM (1985--2014)}
+}
+
+\vspace{0.8cm}
+
+% Lecturer
+\textbf{LECTURER: DR. AHMAD HAKIIM JAMALUDDIN}
+
+\vspace{1.8cm}
+
+% Prepared By
+\textbf{PREPARED BY:}
+
+\vspace{1.6cm}
+
+% Group Members Table
+\renewcommand{\arraystretch}{1.5}
+
+\begin{tabular}{|c|p{10cm}|c|}
+\hline
+\textbf{NO.} & \centering\textbf{NAME} & \textbf{MATRIC NUMBER}\\
+\hline
+1 & ATHILAH DAYANA BINTI HARMAN YADI & 228863 \\
+\hline
+2 & MUHAMMAD ADRIEL ILHAN BIN MOHD KHAIRUR & 229216\\
+\hline
+3 & MUHAMMAD ILHAM HIDAYAT BIN SULAIMAN & 229418\\
+\hline
+\end{tabular}
+
+\end{center}
+
+\end{titlepage}
+
+\vspace{0.8em}
+\hrule
+\vspace{1.2em}
+
+%==============================================================================
+%Abstract
+
+\section*{Abstract}
+
+This study investigates the distributional characteristics of daily climate variables in Brunei Darussalam using Maximum Likelihood Estimation (MLE). The analysis is based on daily climate data obtained from the NASA NEX-GDDP-CMIP6 dataset, covering the period from 1985 to 2014, with 10,957 observations for each of the three selected variables: precipitation, maximum temperature, and near-surface wind speed. Various probability distributions are considered to describe the statistical behaviour of these climate variables, with their parameters estimated using the MLE framework. Statistical inference is further conducted using the Fisher Information Matrix, standard errors, and confidence intervals. Model adequacy is evaluated through goodness-of-fit measures and graphical diagnostic tools, including fitted density curves and Q-Q plots. The study aims to identify suitable probability models for the selected climate variables and provide insights into their distributional characteristics.
+
+\vspace{0.8em}
+\hrule
+\vspace{1.2em}
+
+%==============================================================================
+%Table of Contents
+
+\tableofcontents
+\newpage
+
+% 1. Introduction
+\section{Introduction}
+
+Climate variability plays an important role in understanding environmental conditions and their potential impacts on society. Climate variables such as maximum temperature, precipitation, and wind speed provide valuable information about weather patterns and extreme climatic events. Analysing the statistical behaviour of these variables helps identify their distributional characteristics and understand the occurrence of unusually high or extreme values.
+
+Brunei Darussalam experiences a tropical climate influenced by seasonal monsoon patterns, resulting in variations in rainfall, temperature, and wind conditions throughout the year. Understanding these climate characteristics is important, particularly when examining extreme weather conditions such as unusually heavy rainfall and high temperatures. Therefore, statistical modelling provides a useful approach for describing climate data and assessing the behaviour of different climate variables.
+
+In this study, daily climate data for Brunei Darussalam from 1985 to 2014 are obtained from the NASA NEX-GDDP-CMIP6 dataset. The analysis considers three climate variables: maximum temperature, precipitation, and near-surface wind speed. Several probability distributions are considered to represent the statistical behaviour of the selected variables, with their parameters estimated using Maximum Likelihood Estimation (MLE). Model performance is then compared using information criteria and graphical diagnostic techniques to assess the suitability of the fitted distributions.
+
+The main objective of this study is to apply Maximum Likelihood Estimation to model selected climate variables in Brunei Darussalam and identify suitable probability distributions for describing their statistical characteristics. In addition, an interactive Shiny application is developed using R to allow users to explore the climate data, estimate distribution parameters, compare fitted models, and examine statistical results through graphical visualisations.
+
+% 2. Data and Methodology
+\section{Data and Methodology}
+
+\subsection{Data Acquisition and Preprocessing}
+
+The dataset consists of daily climate records for Brunei
+Darussalam covering the period from 1 January 1985 to
+31 December 2014, with a total of 10,957 observations.
+The data were generated using the ACCESS-CM2 climate model
+at a grid point located at 4.90$^\circ$N and 114.93$^\circ$E.
+
+Three climate variables were selected for the analysis:
+maximum temperature (\texttt{tasmax}), precipitation
+(\texttt{pr}), and near-surface wind speed (\texttt{sfcWind}).
+Since the original variables were recorded in different
+measurement units, preprocessing was performed to convert
+them into more interpretable units.
+
+Maximum temperature was originally recorded in Kelvin (K)
+and converted into degrees Celsius ($^\circ$C) using
+
+\begin{equation}
+T_{\max}(^\circ C) = T_{\max}(K) - 273.15.
+\end{equation}
+
+Precipitation was originally expressed in kilograms per
+square metre per second (kg m$^{-2}$ s$^{-1}$). It was
+converted into millimetres per day (mm/day) by multiplying
+the original values by 86,400, as shown below:
+
+\begin{equation}
+P(\text{mm/day}) =
+P(\text{kg m}^{-2}\text{s}^{-1}) \times 86,400.
+\end{equation}
+
+Meanwhile, near-surface wind speed was retained in its
+original unit of metres per second (m/s), as no unit
+conversion was required.
+
+Following the\href{}{} preprocessing procedure, the dataset
+contained 10,957 daily observations for each of the
+three climate variables. The processed data were
+subsequently used for exploratory data analysis and
+probability distribution fitting using Maximum
+Likelihood Estimation (MLE).
+
+\subsection{Maximum Likelihood Estimation (MLE) Framework}
+
+Maximum Likelihood Estimation (MLE) is a statistical method
+used to estimate the unknown parameters of a probability
+distribution based on the observed data. The method selects
+the parameter values that maximise the likelihood of
+observing the given sample.
+
+Let $X_1, X_2, \ldots, X_n$ represent a random sample of
+$n$ observations from a probability distribution with
+probability density function (pdf) $f(x;\boldsymbol{\theta})$,
+where $\boldsymbol{\theta}$ is a vector of unknown parameters.
+
+Assuming that the observations are independent, the
+likelihood function is given by
+
+\begin{equation}
+L(\boldsymbol{\theta})
+=
+\prod_{i=1}^{n} f(x_i;\boldsymbol{\theta}).
+\end{equation}
+
+To simplify the calculation, the natural logarithm of the
+likelihood function is taken. This gives the log-likelihood
+function:
+
+\begin{equation}
+\ell(\boldsymbol{\theta})
+=
+\log L(\boldsymbol{\theta})
+=
+\sum_{i=1}^{n}
+\log f(x_i;\boldsymbol{\theta}).
+\end{equation}
+
+The maximum likelihood estimator (MLE) is obtained by
+maximising the log-likelihood function with respect to the
+unknown parameters. Mathematically, it is expressed as
+
+\begin{equation}
+\hat{\boldsymbol{\theta}}
+=
+\underset{\boldsymbol{\theta}}{\arg\max}
+\ \ell(\boldsymbol{\theta}).
+\end{equation}
+
+The estimator can be obtained by solving the score
+equations, which are obtained by differentiating the
+log-likelihood function with respect to each unknown
+parameter:
+
+\begin{equation}
+\frac{\partial \ell(\boldsymbol{\theta})}
+{\partial \theta_j}=0,
+\qquad j=1,2,\ldots,p,
+\end{equation}
+
+where $p$ denotes the number of unknown parameters.
+However, an analytical solution may not always be
+available, particularly for more complex probability
+distributions.
+
+Therefore, numerical optimisation is used to obtain
+the parameter estimates by minimising the negative
+log-likelihood function:
+
+\begin{equation}
+\hat{\boldsymbol{\theta}}
+=
+\underset{\boldsymbol{\theta}}{\arg\min}
+\left[-\ell(\boldsymbol{\theta})\right].
+\end{equation}
+
+In this study, numerical optimisation is implemented
+using the \texttt{optim()} function in R. The procedure
+is applied to estimate the parameters of six candidate
+probability distributions: Normal, Lognormal, Gamma,
+Weibull, Gumbel, and Generalized Extreme Value (GEV).
+The estimated parameters are then used to obtain the
+fitted probability distributions and evaluate their
+suitability for describing the selected climate variables.
+
+\subsection{Fisher Information and Interval Estimation}
+
+The uncertainty of the maximum likelihood estimates can be
+assessed using the Fisher Information Matrix. It provides
+information about the precision of the estimated parameters.
+A larger amount of information generally corresponds to
+smaller estimation uncertainty.
+
+Let $\ell(\boldsymbol{\theta})$ denote the log-likelihood
+function. The observed Fisher Information Matrix is defined
+as the negative Hessian matrix of the log-likelihood
+function:
+
+\begin{equation}
+\mathbf{I}(\hat{\boldsymbol{\theta}})
+=
+-\left.
+\frac{\partial^2 \ell(\boldsymbol{\theta})}
+{\partial \boldsymbol{\theta}
+\partial \boldsymbol{\theta}^{T}}
+\right|_{\boldsymbol{\theta}=\hat{\boldsymbol{\theta}}}.
+\end{equation}
+
+The Hessian matrix contains the second-order partial
+derivatives of the log-likelihood function with respect
+to the unknown parameters. In this study, the observed
+Fisher Information Matrix is obtained numerically using
+the Hessian matrix evaluated at the MLE.
+
+Under standard regularity conditions, the variance-covariance
+matrix of the maximum likelihood estimators can be
+approximated by the inverse of the observed Fisher
+Information Matrix:
+
+\begin{equation}
+\widehat{\operatorname{Var}}
+(\hat{\boldsymbol{\theta}})
+=
+\mathbf{I}(\hat{\boldsymbol{\theta}})^{-1}.
+\end{equation}
+
+The standard error of each estimated parameter is then
+calculated as the square root of the corresponding
+diagonal element of the variance-covariance matrix:
+
+\begin{equation}
+SE(\hat{\theta}_j)
+=
+\sqrt{
+\left[
+\mathbf{I}(\hat{\boldsymbol{\theta}})^{-1}
+\right]_{jj}
+}.
+\end{equation}
+
+The standard errors are used to construct approximate
+95\% Wald confidence intervals for the unknown parameters.
+The confidence interval is expressed as
+
+\begin{equation}
+\hat{\theta}_j
+\pm 1.96SE(\hat{\theta}_j).
+\end{equation}
+
+In addition to Wald confidence intervals, profile
+likelihood confidence intervals are considered. For
+a parameter of interest, the profile log-likelihood
+is obtained by maximising the log-likelihood over the
+remaining nuisance parameters while keeping the
+parameter of interest fixed.
+
+The 95\% profile likelihood confidence interval is
+determined using the likelihood ratio criterion:
+
+\begin{equation}
+2\left[
+\ell(\hat{\boldsymbol{\theta}})
+-
+\ell_p(\theta_j)
+\right]
+\leq \chi^2_{1,0.95},
+\end{equation}
+
+where $\ell_p(\theta_j)$ denotes the profile
+log-likelihood and $\chi^2_{1,0.95}$ is the
+95th percentile of the chi-square distribution
+with one degree of freedom.
+
+Both Wald and profile likelihood confidence intervals
+are used to assess the uncertainty of the estimated
+parameters and provide a comparison of their
+estimation precision.
+
+\subsection{ShinyR Dashboard Architecture}
+
+An interactive web-based dashboard, named \textbf{Brunei Weather Explorer}, was developed using R and the Shiny framework to facilitate the exploration and statistical analysis of the selected climate variables.
+
+The dashboard provides interactive visualisations, including time-series plots, histograms, monthly boxplots, and heatmaps, to explore climate patterns and data characteristics. Users can select a climate variable, sampling method, and probability distribution from six available models: Normal, Lognormal, Gamma, Weibull, Gumbel, and Generalized Extreme Value (GEV).
+
+The application performs Maximum Likelihood Estimation (MLE) through numerical optimisation and displays parameter estimates, standard errors, confidence intervals, log-likelihood values, and information criteria. It also provides diagnostic tools, including fitted density curves, Q-Q plots, likelihood plots, and cumulative distribution function comparisons, to evaluate model fit and parameter uncertainty.
+
+Additional features include annual maximum analysis, return-level estimation, and an interactive data laboratory for searching and downloading climate data and estimation results. Overall, the dashboard integrates data visualisation, statistical modelling, and interactive analysis in a single platform.
+
+% 3. Results
+\section{Results}
+
+\subsection{Exploratory Climate Summary}
+
+\begin{table}[H]
+    \centering
+    \caption{Descriptive statistics of daily climate variables in Brunei Darussalam (1985--2014).}
+    \label{tab:descriptive_stats}
+    \small
+    \begin{tabular}{lccc}
+        \toprule
+        \textbf{Statistic} &
+        \textbf{Temperature ($^\circ$C)} &
+        \textbf{Rainfall(mm/day)} &
+        \textbf{Wind Speed (m/s)} \\
+        \midrule
+        Mean & 31.5302 & 8.6084 & 2.1709 \\
+        Median & 31.4468 & 8.2157 & 1.9963 \\
+        Standard deviation & 1.1542 & 6.5250 & 0.7949 \\
+        Minimum & 27.8656 & 0.0000 & 0.6843 \\
+        Maximum & 36.8831 & 56.3498 & 7.2741 \\
+        Skewness & 0.3619 & 0.7880 & 1.2162 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{MLE Parameter Estimates and Goodness-of-Fit}
+
+\begin{table}[H]
+\centering
+\caption{Model Comparison Based on Log-Likelihood, AIC and BIC}
+\label{tab:model_comparison}
+\small
+\begin{tabular}{llrrr}
+\toprule
+\textbf{Variable} & \textbf{Distribution} &
+\textbf{Log-Likelihood} & \textbf{AIC} & \textbf{BIC} \\
+\midrule
+Rainfall & Lognormal & -96.049 & 196.098 & 198.901 \\
+         & Gumbel    & -96.189 & 196.379 & 199.181 \\
+         & Gamma     & -96.310 & 196.619 & 199.422 \\
+         & GEV       & -96.029 & 198.058 & 202.262 \\
+         & Normal    & -97.321 & 198.642 & 201.444 \\
+         & Weibull   & -99.923 & 203.846 & 206.648 \\
+\addlinespace
+Maximum Temperature & Lognormal & -31.582 & 67.164 & 69.967 \\
+                    & Gamma     & -31.637 & 67.273 & 70.075 \\
+                    & Normal    & -31.753 & 67.506 & 70.308 \\
+                    & Gumbel    & -32.215 & 68.430 & 71.232 \\
+                    & GEV       & -31.227 & 68.454 & 72.658 \\
+                    & Weibull   & -36.821 & 77.642 & 80.444 \\
+\addlinespace
+Wind Speed & Gumbel    & -31.766 & 67.532 & 70.335 \\
+           & Lognormal & -32.108 & 68.217 & 71.019 \\
+           & Gamma     & -32.315 & 68.630 & 71.432 \\
+           & GEV       & -31.718 & 69.437 & 73.640 \\
+           & Normal    & -32.926 & 69.852 & 72.655 \\
+           & Weibull   & -34.958 & 73.916 & 76.718 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Fisher Information and Confidence Interval Comparison}
+
+
+\begin{table}[H]
+\centering
+\caption{Comparison of Wald and Profile Likelihood
+95\% Confidence Intervals}
+\label{tab:confidence_intervals}
+\small
+\begin{tabular}{llcc}
+\toprule
+\textbf{Variable} & \textbf{Parameter} &
+\textbf{Wald CI} & \textbf{Profile Likelihood CI} \\
+\midrule
+Rainfall & meanlog & (3.5023, 3.6230) & (3.5003, 3.6250) \\
+& sdlog & (0.1260, 0.2113) & (0.1335, 0.2223) \\
+\addlinespace
+Maximum Temperature & meanlog & (3.5434, 3.5576) & (3.5432, 3.5579) \\
+& sdlog & (0.0149, 0.0249) & (0.0158, 0.0262) \\
+\addlinespace
+Wind Speed & $\mu$ & (4.8198, 5.2699) & (4.8180, 5.2843) \\
+& $\sigma$ & (0.4265, 0.7654) & (0.4559, 0.8078) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\begin{table}[H]
+\centering
+\caption{Fisher Information and Covariance Matrices
+for the Selected Probability Distributions}
+\label{tab:fisher_covariance}
+\small
+\begin{tabular}{lcc}
+\toprule
+\textbf{Variable} & \textbf{Fisher Information Matrix}
+& \textbf{Covariance Matrix} \\
+\midrule
+Rainfall (Lognormal) &
+$\begin{pmatrix}
+1054.8171 & 0.0001\\
+0.0001 & 2109.6295
+\end{pmatrix}$ &
+$\begin{pmatrix}
+0.000948 & 0\\
+0 & 0.000474
+\end{pmatrix}$ \\
+\addlinespace
+Maximum Temperature (Lognormal) &
+$\begin{pmatrix}
+75708.1119 & 0.0343\\
+0.0343 & 151433.7507
+\end{pmatrix}$ &
+$\begin{pmatrix}
+0.000013 & 0\\
+0 & 0.000007
+\end{pmatrix}$ \\
+\addlinespace
+Wind Speed (Gumbel) &
+$\begin{pmatrix}
+84.4677 & -35.7757\\
+-35.7757 & 148.9347
+\end{pmatrix}$ &
+$\begin{pmatrix}
+0.013180 & 0.003166\\
+0.003166 & 0.007475
+\end{pmatrix}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% 4. Discussion and Conclusion
+\section{Discussion and Conclusion}
+
+\subsection{Discussion}
+
+The results show that the Lognormal distribution was selected for rainfall and maximum temperature, while the Gumbel distribution was selected for wind speed based on the lowest AIC values. These findings indicate that different probability distributions may be more suitable for describing different climate variables.
+
+The Wald and profile likelihood confidence intervals produced relatively similar results, providing information about the uncertainty of the estimated parameters. Meanwhile, the Fisher Information and covariance matrices helped assess the precision and variability of the estimates.
+
+However, the analysis was limited to annual maximum values from a single grid point in Brunei Darussalam, resulting in only 30 observations. Therefore, the findings may not fully represent climate conditions across the entire country. Additionally, the use of the Lognormal distribution for maximum temperature should be interpreted cautiously because temperature was measured in Celsius.
+
+\subsection{Conclusion}
+
+In conclusion, this study applied Maximum Likelihood Estimation to model rainfall, maximum temperature, and wind speed in Brunei Darussalam from 1985 to 2014. The Lognormal distribution was selected for rainfall and maximum temperature, while the Gumbel distribution was selected for wind speed.
+
+The analysis also demonstrated the use of Fisher Information, covariance matrices, and confidence intervals to evaluate parameter uncertainty. Furthermore, the developed Shiny application provides an interactive platform for fitting and comparing probability distributions.
+
+Future studies could include additional geographical locations, longer observation periods, and alternative probability distributions to provide a broader understanding of climate variability in Brunei Darussalam.
+
+% 5. References
+\newpage
+\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{9}
+\bibitem{nasa_nex}
+Thrasher, B., Wang, W., Michaelis, A., Melton, F., Lee, T., \& Nemani, R. (2022). \textit{NASA Global Daily Downscaled Projections, CMIP6 (NEX-GDDP-CMIP6)}. Scientific Data, 9(1), 262. \url{https://www.nccs.nasa.gov/data-collections/nex-gddp-cmip6/}
+
+\bibitem{casella}
+Casella, G., \& Berger, R. L. (2002). \textit{Statistical Inference} (2nd ed.). Duxbury Press.
+
+\bibitem{shiny}
+Chang, W., Cheng, J., Allaire, J., Sievert, C., Schloerke, B., Xie, Y., Allen, J., McPherson, J., Dipert, A., \& Borges, B. (2024). \textit{shiny: Web Application Framework for R}. \url{https://CRAN.R-project.org/package=shiny}
+\end{thebibliography}
+
+% 5. Individual Contributions and Confidential Peer Review Evaluation
+
+\newpage
+\addcontentsline{toc}{section}{Individual Contributions and Confidential Peer Review Evaluation}
+
+\section*{Individual Contributions and Confidential Peer Review Evaluation}
+\subsection*{Individual Contributions}
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{p{8.2cm}X}
+\toprule
+\textbf{Group Member} & \textbf{Specific Contributions} \\
+\midrule
+Athilah Dayana Binti Harman Yadi (228863)
+& Compiled, structured, and formatted the full technical report in LaTeX, including mathematical derivations, statistical output tables, diagnostic discussions, and references. \\
+
+Muhammad Adriel Ilhan Bin Mohd Khairur (229216)
+& Developed the R Shiny application (\textit{Brunei Weather Explorer}), including data preprocessing, numerical MLE optimisation, Fisher Information and profile likelihood routines, and interactive visualisations. \\
+
+Muhammad Ilham Hidayat Bin Sulaiman (229418)
+& Set up and managed the GitHub repository structure, documentation, and Data Dictionary, prepared the class presentation slides and speaking script and find the dataset for this assignment. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{center}
+\begin{tabular}{cl}
+\toprule
+\textbf{Rating} & \textbf{Description} \\
+\midrule
+5 & Excellent contribution \\
+4 & Very good contribution \\
+3 & Satisfactory contribution \\
+2 & Limited contribution \\
+1 & Very poor contribution \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.3cm}
+
+\subsection*{Peer Review Evaluation}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lccc}
+\toprule
+\textbf{Evaluator} & \textbf{Dayana} & \textbf{Adriel} & \textbf{Ilham} \\
+\midrule
+Dayana & -- & 5 & 5 \\
+Adriel & 5 & -- & 5 \\
+Ilham & 5 & 5 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent
+
+\end{document}
+
+
