@@ -24,6 +24,8 @@ read_climate <- function(path = "data/climate.csv") {
   return(o)
 }
 
+shinyApp(ui, server)
+
 # Example standalone execution:
 # clim <- read_climate("data/climate.csv")
 # write.csv(clim, "data/brunei_cleaned_climate.csv", row.names = FALSE)
