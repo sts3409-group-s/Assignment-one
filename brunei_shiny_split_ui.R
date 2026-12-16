@@ -1,0 +1,128 @@
+# UI ----
+# Brunei Weather Explorer - User Interface
+ui <- page_navbar(
+  title = "Brunei Weather Explorer", id = "nav", fillable = FALSE,
+  header = tagList(tags$style(HTML(css)), tags$script(HTML(js))),
+  footer = div(
+    class = "app-footer",
+    "\u00A9 2026 Universiti Putra Malaysia (UPM) - STS3409 Project Group. All Rights Reserved. - Yang Benar Belaka, Group S."
+  ),
+  theme = bs_theme(version = 5, bg = "#F3F8FA", fg = "#0B2545", primary = "#13807E", "navbar-bg" = "#0B2545",
+                   base_font = font_google("Nunito Sans"), heading_font = font_google("Sora")),
+  sidebar = sidebar(width = 280,
+                    uiOutput("side_top"), selectInput("var", "\U0001F321 Variable to study", VARS, "rain"),
+                    selectInput("sample", "\U0001F4C5 Which days?", SAMPLES),
+                    selectInput("dist", "\U0001F4C8 Distribution to fit", names(DIST), "Gumbel"),
+                    conditionalPanel("input.var == 'rain' && input.sample.indexOf('Biggest') != 0", sliderInput("wet", "A wet day starts from (mm)", .1, 10, 1, .1)),
+                    div(class = "tip", textOutput("why")), uiOutput("side_stats")),
+  nav_panel("\U0001F3E0 Home",
+            uiOutput("hero"),
+            br(),
+            layout_columns(
+              vb("Days of simulated data", format(nrow(clim), big.mark = ","), "\U0001F4C5", "bg-gradient-indigo-purple"),
+              vb("Hottest simulated day", sprintf("%.1f \u00b0C", max(clim$tmax)), "\U0001F321", "bg-gradient-orange-red"),
+              vb("Wettest simulated day", sprintf("%.1f mm", max(clim$rain)), "\U0001F327", "bg-gradient-blue-indigo"),
+              vb("Strongest simulated wind", sprintf("%.1f m/s", max(clim$wind)), "\U0001F4A8", "bg-gradient-teal-green")),
+            card(full_screen = TRUE, class = "night", card_header("\U0001F300 Press play: the weather wheel"), plotlyOutput("wheel", height = "580px"),
+                 card_footer("Each glowing shape is one year. Further from the centre means a higher monthly average.")),
+            card(full_screen = TRUE, class = "mapcard", card_header("\U0001F30F Where is this data from?", actionButton("fly", "\u2708 Fly to Brunei", class = "btn-warning btn-sm float-end")),
+                 leafletOutput("map", height = "460px"), card_footer("The yellow box shows roughly the area the data stands for, about 25 km wide."))),
+  ## UI 1. DATA EXPLORER ----
+  nav_panel("1. Data Explorer", value = "explorer",
+            banner("b-data", "1. Data Explorer", "Every day of weather, in pictures.", many(14, "eq")),
+            pc("Every single day in one picture", "finger", "Each small square is one day. Darker means a higher value.", "430px"),
+            pc("Day by day", "series", "The red line shows the average of each year."),
+            layout_columns(pc("Which months are highest?", "season"), pc("How often does each value happen?", "hist"))),
+  ## UI 2. MLE ENGINE ----
+  nav_panel("2. MLE Engine", value = "mle",
+    banner("b-fit", "2. MLE Engine", "Choose a variable and a distribution on the left.", art_curve),
+    card(card_header("Log-Likelihood"), h4(textOutput("summary"))),
+    tc("MLE parameter estimates", "est", "A score near 0 means the estimate is a root of the score function."),
+    tc("Score function roots (Newton-Raphson solving S(theta) = 0)", "path", "Each row is one iteration. score_norm shrinks towards 0."),
+    tc("Compare distributions", "rank", "Lower AIC is better. A smaller gap means the curve is closer to the data."),
+    sliderInput("n", "Press play: watch the curve settle as more data arrives", 5, 30, 30, 1, width = "100%", animate = animationOptions(interval = 600)),
+    pc("The curve learning from data", "learn")),
+  ## UI 3. LIKELIHOOD SURFACES ----
+  nav_panel("3. Likelihood Surfaces", value = "surfaces",
+    banner("b-learn", "3. Likelihood Surfaces", "The top of the surface is the MLE.", art_hill),
+    sliderInput("step", "Press play to watch Newton-Raphson climb to the maximum", 1, 30, 30, 1, width = "100%", animate = animationOptions(interval = 700)),
+    pc("2D contour plot of the log-likelihood", "contour", textOutput("slice_note"), "480px"),
+    pc("3D log-likelihood surface (drag to turn it)", "surf", "For GEV, this is a slice with xi held at its best value.", "480px")),
+  ## UI 4. INFERENCE & DIAGNOSTICS ----
+  nav_panel("4. Inference & Diagnostics", value = "inference",
+    banner("b-check", "4. Inference & Diagnostics", "How sure are we, and does the curve fit?", div(class = "scan", span("\U0001F50D"))),
+    layout_columns(tc("Fisher Information Matrix", "info", "Observed information: minus the Hessian of the log-likelihood at the MLE."), tc("Standard Errors", "se_tbl")),
+    layout_columns(pc("Fitted density on empirical histogram", "dens", "Good fit: the red line follows the bars."),
+      pc("Q-Q plot (goodness of fit)", "qq", "Good fit: the dots sit on the red line.")),
+    layout_columns(pc("Empirical vs fitted CDF", "cdf", "Good fit: the two lines overlap."),
+      pc("Residuals", "res", "Good fit: a random cloud with no pattern."),
+      pc("Autocorrelation (ACF)", "acf", "Short bars mean the values are mostly independent.")),
+    selectInput("par", "Profile likelihood: pick a parameter", NULL),
+    pc("Profile likelihood vs Wald", "prof", "Values where the solid curve is above the red line are believable."),
+    tableOutput("ci"),
+    tc("Covariance matrix (inverse Fisher information)", "cov")),
+  nav_panel("Extreme days",
+            banner("b-storm", "Extreme days", "How big can a rare day be?", div(class = "storm", span("\u26C8\uFE0F"))),
+            sliderInput("T", "Press play: once in how many years?", 2, 200, 50, 6, width = "100%", animate = animationOptions(interval = 900)),
+            layout_columns(col_widths = c(3, 9), div(class = "gauge", div(id = "water", class = "water"), div(id = "glabel", class = "glabel")),
+                           div(class = "alert alert-info fs-4", textOutput("story"))),
+            pc("How big can it get?", "rl", "Dots are our data. The shaded area shows how unsure we are.", "440px"),
+            card(card_header("How rare is it?"), numericInput("amt", "Type a value", 40), h4(textOutput("rare")))),
+  nav_panel("\U0001F3AE Beat the computer",
+            banner("b-game", "Beat the computer", "Can you match the curve by hand?", div(class = "race", span("\U0001F9D1"), span("\U0001F916"))),
+            p(class = "fs-5", "Move the two sliders until your orange curve matches the bars. Can you score 100?"),
+            layout_columns(col_widths = c(4, 8),
+                           card(sliderInput("g1", "Slider 1", 0, 1, .5), sliderInput("g2", "Slider 2", 0, 1, .5),
+                                input_switch("reveal", "Show the computer's answer"), h2(textOutput("gscore")), textOutput("gmsg"), uiOutput("party")),
+                           pc("Your curve and the data", "game", h = "460px"))),
+  nav_panel("\U0001F9EA Data lab",
+            banner("b-lab", "Data lab", "Turn, search and download the data.", many(6, "cube")),
+            pc("Weather cube: drag to turn it", "cube", "Each dot is one day. Colour shows the month.", "560px"),
+            card(card_header("Search and sort the data"), DT::DTOutput("raw"),
+                 downloadButton("dl_data", "Download this sample"), downloadButton("dl_fit", "Download results"))),
+  nav_panel("Words explained",
+            banner("b-words", "Words explained", "Statistics in everyday language.", div(class = "words", span(style = "left:0;top:10px", "likelihood"), span(style = "left:130px;top:45px;animation-delay:.8s", "score"), span(style = "left:40px;top:68px;animation-delay:1.6s", "range"))), accordion(open = FALSE,
+                                                                                                                                                                                                                                                                                                         accordion_panel("Maximum likelihood", "We pick the curve settings that make the data we saw most likely."),
+                                                                                                                                                                                                                                                                                                         accordion_panel("Score", "The slope of the hill. At the top it is zero."),
+                                                                                                                                                                                                                                                                                                         accordion_panel("Fisher information", "How sharp the top of the hill is. Sharper means we are more sure."),
+                                                                                                                                                                                                                                                                                                         accordion_panel("Confidence interval", "A range of believable values for a setting."),
+                                                                                                                                                                                                                                                                                                         accordion_panel("Wald and profile likelihood", "Wald is a quick, balanced range. Profile likelihood follows the real shape of the hill, so it can be lopsided."),
+                                                                                                                                                                                                                                                                                                         accordion_panel("Q-Q plot", "It compares what the curve expects with what we saw. Dots on the line mean a good fit."),
+                                                                                                                                                                                                                                                                                                         accordion_panel("AIC", "A score for comparing curves. Lower is better."))),
+  nav_panel("\U0001F465 About Us",
+            banner("b-about", "Group S",
+                   "Bachelor of Science in Statistics with Honours | Faculty of Science, Universiti Putra Malaysia (UPM)",
+                   div(style = "font-size:3.5rem;", "\U0001F393")),
+            br(),
+            card(
+              card_header("Course & Academic Supervision"),
+              layout_columns(
+                div(
+                  p(style = "margin-bottom: 6px;", strong("Programme: "), "Bachelor of Science in Statistics with Honours"),
+                  p(style = "margin-bottom: 0;", strong("Subject: "), "STS3409 \u2014 Computational Statistics")
+                ),
+                div(
+                  p(style = "margin-bottom: 6px;", strong("Lecturer: "), "Dr. Ahmad Hakiim Jamaluddin"),
+                  p(style = "margin-bottom: 0;", strong("University: "), "Universiti Putra Malaysia (UPM)")
+                )
+              )
+            ),
+            h4(style = "margin-top: 20px; margin-bottom: 14px; font-weight: 800;", "Project Team Members (3 Members)"),
+            layout_columns(
+              card(class = "member-card",
+                   div(style = "font-size: 2.5rem; margin-bottom: 10px;", "\U0001F468\u200D\U0001F393"),
+                   h5(style = "font-weight: 700; margin-bottom: 6px;", "MUHAMMAD ADRIEL ILHAN BIN MOHD KHAIRUR"),
+                   span(class = "badge bg-success", "B.Sc. Statistics with Honours")
+              ),
+              card(class = "member-card",
+                   div(style = "font-size: 2.5rem; margin-bottom: 10px;", "\U0001F469\u200D\U0001F393"),
+                   h5(style = "font-weight: 700; margin-bottom: 6px;", "ATHILAH DAYANA BINTI HARMAN YADI"),
+                   span(class = "badge bg-success", "B.Sc. Statistics with Honours")
+              ),
+              card(class = "member-card",
+                   div(style = "font-size: 2.5rem; margin-bottom: 10px;", "\U0001F468\u200D\U0001F393"),
+                   h5(style = "font-weight: 700; margin-bottom: 6px;", "MUHAMMAD ILHAM HIDAYAT BIN SULAIMAN"),
+                   span(class = "badge bg-success", "B.Sc. Statistics with Honours")
+              )
+            )),
+  nav_spacer(), nav_item(actionButton("tour", "Next step \u25B6", class = "btn-warning btn-sm")), nav_item(input_dark_mode()))
